@@ -160,11 +160,13 @@ const columns: TableColumn<Payment>[] = [{
     'aria-label': 'Select row'
   }),
   enableSorting: false,
-  enableHiding: false
+  enableHiding: false,
+  enableResizing: false
 }, {
   accessorKey: 'id',
   header: '#',
-  cell: ({ row }) => `#${row.getValue('id')}`
+  cell: ({ row }) => `#${row.getValue('id')}`,
+  enableResizing: false
 }, {
   accessorKey: 'date',
   header: 'Date',
@@ -194,7 +196,8 @@ const columns: TableColumn<Payment>[] = [{
     })[row.getValue('status') as string]
 
     return h(UBadge, { class: 'capitalize', variant: 'subtle', color }, () => row.getValue('status'))
-  }
+  },
+  maxSize: 200
 }, {
   accessorKey: 'email',
   header: ({ column }) => {
@@ -281,6 +284,8 @@ const pagination = ref({
   pageSize: 10
 })
 
+const resizeMode = ref<'fit' | 'expand'>('fit')
+
 function addElement() {
   data.value.unshift({
     id: currentID.value.toString(),
@@ -320,6 +325,8 @@ onMounted(() => {
       <UButton color="neutral" label="Randomize" @click="randomize" />
       <UButton color="neutral" label="Add element" @click="addElement" />
 
+      <USelect v-model="resizeMode" class="min-w-[100px]" :items="['fit', 'expand']" />
+
       <UDropdownMenu
         :items="table?.tableApi?.getAllColumns().filter(column => column.getCanHide()).map(column => ({
           label: upperFirst(column.id),
@@ -357,6 +364,11 @@ onMounted(() => {
       :ui="{
         tr: 'divide-x divide-default'
       }"
+      :column-sizing-options="{
+        enableColumnResizing: true,
+        columnResizeMode: 'onChange'
+      }"
+      :resize-mode="resizeMode"
       sticky
       class="border border-accented rounded-sm"
       @select="onSelect"

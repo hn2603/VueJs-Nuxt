@@ -164,6 +164,12 @@ export interface TableProps<T extends TableData = TableData> extends TableOption
    * @link [Guide](https://tanstack.com/table/v8/docs/guide/column-faceting)
    */
   facetedOptions?: FacetedOptions<T>
+  /**
+   * Whether the table should fit its container's width or expand it when resizing the columns.
+   *
+   * @defaultValue 'fit'
+   */
+  resizeMode?: 'fit' | 'expand'
   onSelect?: (row: TableRow<T>, e?: Event) => void
   class?: any
   ui?: Table['slots']
@@ -192,6 +198,7 @@ import { useLocale } from '../composables/useLocale'
 import { tv } from '../utils/tv'
 
 const props = withDefaults(defineProps<TableProps<T>>(), {
+  resizeMode: 'expand',
   watchOptions: () => ({
     deep: true
   })
@@ -209,7 +216,8 @@ const ui = computed(() => tv({ extend: tv(theme), ...(appConfig.ui?.table || {})
   sticky: props.sticky,
   loading: props.loading,
   loadingColor: props.loadingColor,
-  loadingAnimation: props.loadingAnimation
+  loadingAnimation: props.loadingAnimation,
+  resizable: props.columnSizingOptions?.enableColumnResizing
 }))
 
 const globalFilterState = defineModel<string>('globalFilter', { default: undefined })
@@ -325,6 +333,34 @@ function handleRowSelect(row: TableRow<T>, e: Event) {
   props.onSelect(row, e)
 }
 
+const tableStyle = computed(() => {
+  return props.columnSizingOptions?.enableColumnResizing && props.resizeMode === 'expand'
+    ? {
+        width: `${tableApi.getTotalSize()}px`
+      }
+    : undefined
+})
+
+function getHeaderStyle(header: Header<T, unknown>) {
+  return props.columnSizingOptions?.enableColumnResizing ? { width: `${header.getSize()}px` } : undefined
+}
+
+function getResizeHandleStyle(header: Header<T, unknown>) {
+  return {
+    transform: props.columnSizingOptions?.columnResizeMode === 'onEnd'
+      && header.column.getIsResizing()
+      ? `translateX(${
+        (props.columnSizingOptions.columnResizeDirection
+          === 'rtl'
+          ? -1
+          : 1)
+        * (tableApi.getState().columnSizingInfo
+          .deltaOffset ?? 0)
+      }px)`
+      : undefined
+  }
+}
+
 watch(
   () => props.data, () => {
     data.value = props.data ? [...props.data] : []
@@ -339,7 +375,11 @@ defineExpose({
 
 <template>
   <Primitive :as="as" :class="ui.root({ class: [props.ui?.root, props.class] })">
-    <table ref="tableRef" :class="ui.base({ class: [props.ui?.base] })">
+    <table
+      ref="tableRef"
+      :class="ui.base({ class: [props.ui?.base] })"
+      :style="tableStyle"
+    >
       <caption v-if="caption || !!slots.caption" :class="ui.caption({ class: [props.ui?.caption] })">
         <slot name="caption">
           {{ caption }}
@@ -360,10 +400,20 @@ defineExpose({
               ],
               pinned: !!header.column.getIsPinned()
             })"
+            :style="getHeaderStyle(header)"
           >
             <slot :name="`${header.id}-header`" v-bind="header.getContext()">
               <FlexRender v-if="!header.isPlaceholder" :render="header.column.columnDef.header" :props="header.getContext()" />
             </slot>
+            <div
+              v-if="columnSizingOptions?.enableColumnResizing && header.column.getCanResize()"
+              :class="ui.resizeHandle({ class: props.ui?.resizeHandle })"
+              :aria-controls="header.id"
+              :style="getResizeHandleStyle(header)"
+              @doubleclick="header.column.resetSize"
+              @mousedown="header.getResizeHandler()($event)"
+              @touchstart="header.getResizeHandler()($event)"
+            />
           </th>
         </tr>
       </thead>
