@@ -73,6 +73,7 @@ const components = [
   'skeleton',
   'slideover',
   'slider',
+  'input-rating',
   'stepper',
   'switch',
   'table',
