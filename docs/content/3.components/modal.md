@@ -347,6 +347,20 @@ name: 'modal-nested-example'
 ---
 ::
 
+### Stacking modals
+
+You can nicely stack modals on top of each other thanks to two CSS variables: `--overlay-count` and `--overlay-index`.
+
+::component-example
+---
+name: 'modal-stacking-example'
+---
+::
+
+::note
+You must enable the `stacked` variant though the App component's `overlay` prop to use this feature.
+::
+
 ### With footer slot
 
 Use the `#footer` slot to add content after the Modal's body.
