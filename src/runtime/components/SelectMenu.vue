@@ -200,7 +200,7 @@ export interface SelectMenuSlots<
 </script>
 
 <script setup lang="ts" generic="T extends ArrayOrNested<SelectMenuItem>, VK extends GetItemKeys<T> | undefined = undefined, M extends boolean = false">
-import { useTemplateRef, computed, onMounted, toRef, toRaw } from 'vue'
+import { useTemplateRef, computed, onMounted, toRef, toRaw, watch } from 'vue'
 import { ComboboxRoot, ComboboxArrow, ComboboxAnchor, ComboboxInput, ComboboxTrigger, ComboboxCancel, ComboboxPortal, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxVirtualizer, ComboboxLabel, ComboboxSeparator, ComboboxItem, ComboboxItemIndicator, FocusScope, useForwardPropsEmits, useFilter } from 'reka-ui'
 import { defu } from 'defu'
 import { reactivePick, createReusableTemplate } from '@vueuse/core'
@@ -413,7 +413,9 @@ function onUpdate(value: any) {
   }
 }
 
+let isDropdownOpened = false
 function onUpdateOpen(value: boolean) {
+  isDropdownOpened = value
   let timeoutId
 
   if (!value) {
@@ -475,6 +477,37 @@ function onClear() {
 }
 
 const viewportRef = useTemplateRef('viewportRef')
+
+const comboboxRootRef = useTemplateRef('comboboxRootRef')
+watch(
+  () => props.items,
+  () => {
+    if (isDropdownOpened && props.ignoreFilter && createItem.value) {
+      comboboxRootRef.value?.highlightFirstItem?.()
+    }
+  },
+  {
+    flush: 'post'
+  }
+)
+function onInputEnter(e: Event) {
+  // In case combobox has any focus, skip
+  if (comboboxRootRef.value?.highlightedElement) {
+    return
+  }
+  // In case we have items but our focus is not within the combobox, just bring the focus back
+  if ((props.items && props.items.length > 0)) {
+    comboboxRootRef.value?.highlightFirstItem?.()
+    e.preventDefault()
+    e.stopPropagation()
+    return
+  }
+  // In case creation is not allowed skip
+  if (!createItem.value) {
+    return
+  }
+  onCreate(e)
+}
 
 defineExpose({
   triggerRef: toRef(() => triggerRef.value?.$el as HTMLButtonElement),
@@ -558,6 +591,7 @@ defineExpose({
     :id="id"
     v-slot="{ modelValue, open }"
     v-bind="{ ...rootProps, ...$attrs, ...ariaAttrs }"
+    ref="comboboxRootRef"
     ignore-filter
     as-child
     :name="name"
@@ -622,6 +656,7 @@ defineExpose({
               data-slot="input"
               :class="ui.input({ class: uiProp?.input })"
               @change.stop
+              @keydown.enter="onInputEnter"
             />
           </ComboboxInput>
 

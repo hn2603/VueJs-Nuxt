@@ -207,7 +207,7 @@ export interface InputMenuSlots<
 </script>
 
 <script setup lang="ts" generic="T extends ArrayOrNested<InputMenuItem>, VK extends GetItemKeys<T> | undefined = undefined, M extends boolean = false">
-import { computed, useTemplateRef, toRef, onMounted, toRaw, nextTick } from 'vue'
+import { computed, useTemplateRef, toRef, onMounted, toRaw, nextTick, watch } from 'vue'
 import { ComboboxRoot, ComboboxArrow, ComboboxAnchor, ComboboxInput, ComboboxTrigger, ComboboxCancel, ComboboxPortal, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxVirtualizer, ComboboxLabel, ComboboxSeparator, ComboboxItem, ComboboxItemIndicator, TagsInputRoot, TagsInputItem, TagsInputItemText, TagsInputItemDelete, TagsInputInput, useForwardPropsEmits, useFilter } from 'reka-ui'
 import { defu } from 'defu'
 import { isEqual } from 'ohash/utils'
@@ -420,7 +420,9 @@ function onFocus(event: FocusEvent) {
   emitFormFocus()
 }
 
+let isDropdownOpened = false
 function onUpdateOpen(value: boolean) {
+  isDropdownOpened = value
   let timeoutId
 
   if (!value) {
@@ -491,6 +493,37 @@ function onClear() {
 }
 
 const viewportRef = useTemplateRef('viewportRef')
+
+const comboboxRootRef = useTemplateRef('comboboxRootRef')
+watch(
+  () => props.items,
+  () => {
+    if (isDropdownOpened && props.ignoreFilter && createItem.value) {
+      comboboxRootRef.value?.highlightFirstItem?.()
+    }
+  },
+  {
+    flush: 'post'
+  }
+)
+function onInputEnter(e: Event) {
+  // In case combobox has any focus, skip
+  if (comboboxRootRef.value?.highlightedElement) {
+    return
+  }
+  // In case we have items but our focus is not within the combobox, just bring the focus back
+  if ((props.items && props.items.length > 0)) {
+    comboboxRootRef.value?.highlightFirstItem?.()
+    e.preventDefault()
+    e.stopPropagation()
+    return
+  }
+  // In case creation is not allowed skip
+  if (!createItem.value) {
+    return
+  }
+  onCreate(e)
+}
 
 defineExpose({
   inputRef: toRef(() => inputRef.value?.$el as HTMLInputElement),
@@ -573,6 +606,7 @@ defineExpose({
   <ComboboxRoot
     v-slot="{ modelValue, open }"
     v-bind="rootProps"
+    ref="comboboxRootRef"
     :name="name"
     :disabled="disabled"
     data-slot="root"
@@ -618,6 +652,7 @@ defineExpose({
             data-slot="tagsInput"
             :class="ui.tagsInput({ class: uiProp?.tagsInput })"
             @change.stop
+            @keydown.enter.stop.prevent="onInputEnter"
           />
         </ComboboxInput>
       </TagsInputRoot>
@@ -635,6 +670,7 @@ defineExpose({
         @focus="onFocus"
         @change.stop
         @update:model-value="searchTerm = $event"
+        @keydown.enter="onInputEnter"
       />
 
       <span v-if="isLeading || !!avatar || !!slots.leading" data-slot="leading" :class="ui.leading({ class: uiProp?.leading })">
