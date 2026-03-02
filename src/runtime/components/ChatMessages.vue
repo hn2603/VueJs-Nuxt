@@ -59,17 +59,24 @@ export interface ChatMessagesProps {
   ui?: ChatMessages['slots']
 }
 
+type ChatSlotMessageProps = ChatMessageProps & {
+  message?: UIMessage
+  slots?: {
+    [K in keyof ChatMessageSlots]?: ExtendSlotWithVersion<K>
+  }
+  [key: string]: any
+}
+
 type ExtendSlotWithVersion<K extends keyof ChatMessageSlots>
   = ChatMessageSlots[K] extends (props: infer P) => any
     ? (props: P & { message: UIMessage }) => any
     : ChatMessageSlots[K]
 
-export type ChatMessagesSlots = {
-  [K in keyof ChatMessageSlots]: ExtendSlotWithVersion<K>
-} & {
-  default(props?: {}): any
-  indicator(props: { ui: ChatMessages['ui'] }): any
-  viewport(props: { ui: ChatMessages['ui'], onClick: () => void }): any
+export type ChatMessagesSlots = ChatSlotMessageProps['slots'] & {
+  default?(): any
+  indicator?(props: { ui: ChatMessages['ui'] }): any
+  viewport?(props: { ui: ChatMessages['ui'], onClick: () => void }): any
+  message?(props: ChatSlotMessageProps): any
 }
 
 </script>
@@ -94,7 +101,7 @@ const props = withDefaults(defineProps<ChatMessagesProps>(), {
 })
 const slots = defineSlots<ChatMessagesSlots>()
 
-const getProxySlots = () => omit(slots, ['default', 'indicator', 'viewport'])
+const getProxySlots = () => omit(slots, ['default', 'indicator', 'viewport', 'message'])
 
 const appConfig = useAppConfig() as ChatMessages['AppConfig']
 const uiProp = useComponentUI('chatMessages', props)
@@ -116,8 +123,8 @@ const lastMessageSubmitted = ref(false)
 const lastScrollTop = ref(0)
 const userScrolledUp = ref(false)
 
-function registerMessageRef(id: string, element: ComponentPublicInstance | null) {
-  const elInstance = element?.$el
+function registerMessageRef(id: string, element: ComponentPublicInstance | HTMLElement | null) {
+  const elInstance = element instanceof HTMLElement ? element : element?.$el
   if (elInstance) {
     messagesRefs.value.set(id, elInstance)
   }
@@ -297,19 +304,35 @@ onMounted(() => {
     :style="{ '--last-message-height': `${lastMessageHeight}px` }"
   >
     <slot>
-      <UChatMessage
-        v-for="message in messages"
-        :key="message.id"
-        v-bind="{ ...(message.role === 'user' ? userProps : assistantProps), ...message }"
-        :ref="el => registerMessageRef(message.id, el as ComponentPublicInstance)"
-        :compact="compact"
+      <template
+        v-for="messageData in messages"
+        :key="messageData.id"
       >
-        <template v-for="(_, name) in getProxySlots()" #[name]="slotData">
-          <slot :name="name" v-bind="(slotData as any)" :message="message" />
-        </template>
-      </UChatMessage>
+        <slot
+          v-if="$slots.message"
+          :ref="(el: HTMLElement) => registerMessageRef(messageData.id, el)"
+          name="message"
+          :compact="compact"
+          v-bind="{
+            ...messageData,
+            ...(messageData.role === 'user' ? userProps : assistantProps)
+          }"
+        />
+        <UChatMessage
+          v-else
+          :ref="(el) => registerMessageRef(messageData.id, el as ComponentPublicInstance)"
+          :compact="compact"
+          v-bind="{
+            ...messageData,
+            ...(messageData.role === 'user' ? userProps : assistantProps)
+          }"
+        >
+          <template v-for="(_, name) in getProxySlots()" #[name]="slotData">
+            <slot :name="name" v-bind="(slotData as any)" :message="messageData" />
+          </template>
+        </UChatMessage>
+      </template>
     </slot>
-
     <UChatMessage
       v-if="status === 'submitted'"
       id="indicator"
