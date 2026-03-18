@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Закрити'
+    },
+    tour: {
+      next: 'Далі',
+      previous: 'Назад',
+      finish: 'Завершити',
+      close: 'Закрити'
     }
   }
 })

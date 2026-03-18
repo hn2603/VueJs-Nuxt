@@ -140,6 +140,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'بستن'
+    },
+    tour: {
+      next: 'بعدی',
+      previous: 'قبلی',
+      finish: 'پایان',
+      close: 'بستن'
     }
   }
 })

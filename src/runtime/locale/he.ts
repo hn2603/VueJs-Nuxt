@@ -140,6 +140,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'סגור'
+    },
+    tour: {
+      next: 'הבא',
+      previous: 'הקודם',
+      finish: 'סיום',
+      close: 'סגור'
     }
   }
 })

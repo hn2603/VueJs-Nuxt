@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Bezárás'
+    },
+    tour: {
+      next: 'Következő',
+      previous: 'Előző',
+      finish: 'Befejezés',
+      close: 'Bezárás'
     }
   }
 })

@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'বন্ধ করুন'
+    },
+    tour: {
+      next: 'পরবর্তী',
+      previous: 'পূর্ববর্তী',
+      finish: 'সমাপ্ত',
+      close: 'বন্ধ করুন'
     }
   }
 })

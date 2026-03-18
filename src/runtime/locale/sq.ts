@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Mbyll'
+    },
+    tour: {
+      next: 'Tjetri',
+      previous: 'Para',
+      finish: 'Përfundo',
+      close: 'Mbyll'
     }
   }
 })

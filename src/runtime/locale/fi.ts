@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Sulje'
+    },
+    tour: {
+      next: 'Seuraava',
+      previous: 'Edellinen',
+      finish: 'Valmis',
+      close: 'Sulje'
     }
   }
 })

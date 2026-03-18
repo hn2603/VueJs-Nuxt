@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Itxi'
+    },
+    tour: {
+      next: 'Hurrengoa',
+      previous: 'Aurrekoa',
+      finish: 'Amaitu',
+      close: 'Itxi'
     }
   }
 })

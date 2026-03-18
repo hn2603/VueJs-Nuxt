@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: '닫기'
+    },
+    tour: {
+      next: '다음',
+      previous: '이전',
+      finish: '완료',
+      close: '닫기'
     }
   }
 })

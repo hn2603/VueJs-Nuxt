@@ -138,7 +138,13 @@ export default defineLocale<Messages>({
       noData: 'Маълумот нест'
     },
     toast: {
-      close: 'Бастан'
+      close: 'Пӯшидан'
+    },
+    tour: {
+      next: 'Баъдӣ',
+      previous: 'Қаблӣ',
+      finish: 'Анҷом',
+      close: 'Пӯшидан'
     }
   }
 })

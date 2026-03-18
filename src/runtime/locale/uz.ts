@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Yopish'
+    },
+    tour: {
+      next: 'Keyingi',
+      previous: 'Oldingi',
+      finish: 'Tugatish',
+      close: 'Yopish'
     }
   }
 })

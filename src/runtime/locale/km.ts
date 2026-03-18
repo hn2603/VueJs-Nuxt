@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'បិទ'
+    },
+    tour: {
+      next: 'បន្ទាប់',
+      previous: 'មុន',
+      finish: 'បញ្ចប់',
+      close: 'បិទ'
     }
   }
 })

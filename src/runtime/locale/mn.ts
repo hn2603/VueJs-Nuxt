@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Хаах'
+    },
+    tour: {
+      next: 'Дараах',
+      previous: 'Өмнөх',
+      finish: 'Дуусгах',
+      close: 'Хаах'
     }
   }
 })

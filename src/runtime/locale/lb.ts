@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Zoumaachen'
+    },
+    tour: {
+      next: 'Weider',
+      previous: 'Zréck',
+      finish: 'Fäerdeg',
+      close: 'Zoumaachen'
     }
   }
 })

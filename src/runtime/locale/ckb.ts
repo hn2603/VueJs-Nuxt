@@ -140,6 +140,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'داخستن'
+    },
+    tour: {
+      next: 'دواتر',
+      previous: 'پێشتر',
+      finish: 'تەواوکردن',
+      close: 'داخستن'
     }
   }
 })

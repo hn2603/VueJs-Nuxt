@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Жабуу'
+    },
+    tour: {
+      next: 'Кийинки',
+      previous: 'Алдыңкы',
+      finish: 'Аяктоо',
+      close: 'Жабуу'
     }
   }
 })

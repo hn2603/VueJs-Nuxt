@@ -139,6 +139,12 @@ export default defineLocale<Messages>({
     },
     toast: {
       close: 'Đóng'
+    },
+    tour: {
+      next: 'Tiếp theo',
+      previous: 'Quay lại',
+      finish: 'Hoàn thành',
+      close: 'Đóng'
     }
   }
 })
