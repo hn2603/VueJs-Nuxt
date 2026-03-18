@@ -49,7 +49,7 @@ export interface ProseCodeTreeSlots {
 </script>
 
 <script setup lang="ts">
-import { computed, watch, onBeforeUpdate, ref } from 'vue'
+import { computed, watch, ref } from 'vue'
 import { TreeRoot, TreeItem } from 'reka-ui'
 import { createReusableTemplate } from '@vueuse/core'
 import { useAppConfig } from '#imports'
@@ -93,16 +93,48 @@ watch(() => props.modelValue, (value) => {
     }
   }
 })
-const rerenderCount = ref(1)
+// Slot children are collected and transformed via getTreeItems(), called from the
+// template (render function). This ensures slots.default?.() is invoked during the
+// render phase, avoiding:
+// "[Vue warn]: Slot "default" invoked outside of the render function"
+// Mutable state is wrapped inside the IIFE closure to prevent Vue from exposing it
+// to the template context, which would cause devalue serialization errors during SSR
+// (VNodes are non-POJO objects).
+const { getTreeItems, getFlatItems } = (() => {
+  let flatItems: TreeItem[] = []
+  let treeItems: TreeNode[] = []
+  let prevLabels = ''
 
-const flatItems = computed<TreeItem[]>(() => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-  rerenderCount.value
-  return props.items || slots.default?.()?.flatMap(transformSlot).filter(Boolean) || []
-})
+  function getTreeItems() {
+    const newFlatItems: TreeItem[] = props.items || slots.default?.()?.flatMap(transformSlot).filter(Boolean) || []
+    const newLabels = newFlatItems.map(i => i.label).join('\n')
 
-// eslint-disable-next-line vue/no-dupe-keys
-const items = computed(() => buildTree(flatItems.value))
+    if (newLabels !== prevLabels) {
+      // Re-expand all when flatItems actually change and expandAll is true
+      if (prevLabels && props.expandAll) {
+        expanded.value = getExpandedPaths(undefined, newFlatItems)
+      }
+
+      flatItems = newFlatItems
+      treeItems = buildTree(newFlatItems)
+      prevLabels = newLabels
+
+      // Update lastSelectedItem when items change
+      const selectedItem = newFlatItems.find(item => model.value?.path === item.label)
+      if (selectedItem?.component) {
+        lastSelectedItem.value = selectedItem
+      }
+    }
+
+    return treeItems
+  }
+
+  function getFlatItems() {
+    return flatItems
+  }
+
+  return { getTreeItems, getFlatItems }
+})()
 
 function buildTree(items: { label: string }[]): TreeNode[] {
   const map = new Map<string, TreeNode>()
@@ -148,10 +180,10 @@ function transformSlot(slot: any, index: number): TreeItem {
   }
 }
 
-function getExpandedPaths(path?: string) {
+function getExpandedPaths(path?: string, items?: TreeItem[]) {
   if (props.expandAll) {
     const allPaths = new Set<string>()
-    flatItems.value.forEach((item) => {
+    ;(items || getFlatItems()).forEach((item) => {
       const parts = item.label.split('/')
       for (let i = 1; i < parts.length; i++) {
         allPaths.add(parts.slice(0, i).join('/'))
@@ -170,27 +202,12 @@ function getExpandedPaths(path?: string) {
 
 const expanded = ref(getExpandedPaths(model.value?.path))
 
-// Re-expand all when flatItems actually change and expandAll is true
-watch(flatItems, (newItems, oldItems) => {
-  if (!props.expandAll) return
-
-  // Compare labels to detect actual changes (not just re-renders from rerenderCount)
-  const newLabels = newItems.map(i => i.label).join('\n')
-  const oldLabels = oldItems?.map(i => i.label).join('\n') ?? ''
-
-  if (newLabels !== oldLabels) {
-    expanded.value = getExpandedPaths()
-  }
-})
-
 watch(model, (value) => {
-  const item = flatItems.value.find(item => value?.path === item.label)
+  const item = getFlatItems().find(item => value?.path === item.label)
   if (item?.component) {
     lastSelectedItem.value = item
   }
-}, { immediate: true })
-
-onBeforeUpdate(() => rerenderCount.value++)
+})
 </script>
 
 <!-- eslint-disable vue/no-template-shadow -->
@@ -251,10 +268,10 @@ onBeforeUpdate(() => rerenderCount.value++)
       v-model="model"
       v-model:expanded="expanded"
       :class="ui.list({ class: uiProp?.list })"
-      :items="items"
+      :items="getTreeItems()"
       :get-key="(item) => item.path"
     >
-      <ReuseTreeTemplate :items="items" :level="1" />
+      <ReuseTreeTemplate :items="getTreeItems()" :level="1" />
     </TreeRoot>
 
     <div :class="ui.content({ class: uiProp?.content })">
