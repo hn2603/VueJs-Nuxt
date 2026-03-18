@@ -143,6 +143,10 @@ slots:
 This sets the `color` to `error` on the form control. You can change it globally in your `app.config.ts`.
 ::
 
+### Error Pattern
+
+Errors from nested values within an input component are not reported by default (e.g. array items within [InputTags](/docs/components/input-tags)). See [example](/docs/components/form#error-reporting) usage within a Form.
+
 ### Size
 
 Use the `size` prop to change the size of the FormField, the `size` is proxied to the form control.

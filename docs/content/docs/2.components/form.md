@@ -74,9 +74,23 @@ It requires two props:
   ::
 ::
 
-Errors are reported directly to the [FormField](/docs/components/form-field) component based on the `name` or `error-pattern` prop. This means the validation rules defined for the `email` attribute in your schema will be applied to `<FormField name="email">`{lang="vue"}.
-
 Nested validation rules are handled using dot notation. For example, a rule like `{ user: z.object({ email: z.string() }) }`{lang="ts"} will be applied to `<FormField name="user.email">`{lang="vue"}.
+
+### Error reporting
+
+Errors are reported directly to the [FormField](/docs/components/form-field) component based on the `name` or `error-pattern` prop. This means the validation rules defined for the `email` attribute in your schema will be applied to `<FormField name="email">`{lang="vue"}. 
+
+::warning
+Errors from nested values within an input component (e.g. [InputTags](/docs/components/input-tags), [Select](/docs/components/select)) are not reported by default. Use the `error-pattern` prop on the [FormField](/docs/components/form-field) component to match nested field errors.
+::
+
+::component-example
+---
+name: 'form-example-error-pattern'
+props:
+  class: 'w-60'
+---
+::
 
 ### Custom validation
 
