@@ -113,7 +113,7 @@ const datetime = computed(() => {
     return undefined
   }
 })
-const ariaLabel = computed(() => {
+const srLabel = computed(() => {
   const slotText = slots.title && getSlotChildrenText(slots.title())
   return (slotText || props.title || 'Post link').trim()
 })
@@ -135,12 +135,14 @@ const ariaLabel = computed(() => {
     <div data-slot="body" :class="ui.body({ class: uiProp?.body })">
       <ULink
         v-if="to"
-        :aria-label="ariaLabel"
         v-bind="{ to, target, ...$attrs }"
-        class="focus:outline-none peer"
+        class="focus:outline-none peer absolute inset-0"
+        tabindex="-1"
         raw
       >
-        <span class="absolute inset-0" aria-hidden="true" />
+        <span class="sr-only">
+          {{ srLabel }}
+        </span>
       </ULink>
 
       <slot name="body">
